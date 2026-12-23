@@ -1,0 +1,11 @@
+/target
+/dist
+*.png
+!/docs/*.png
+*.msix
+*.pfx
+*.cer
+/msix/build
+/msix/AppPackages
+Thumbs.db
+.DS_Store

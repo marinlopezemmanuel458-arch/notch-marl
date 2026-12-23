@@ -1,0 +1,4 @@
+# Enlaza el runtime de C estáticamente: el .exe no depende del VC++ Redistributable
+# y se puede copiar a otro equipo Windows 10/11 x64 directamente.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
