@@ -11,6 +11,7 @@
 mod app;
 #[cfg(debug_assertions)]
 mod dump;
+mod gpu;
 mod model;
 mod platform;
 mod render;

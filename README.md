@@ -80,7 +80,7 @@ encolan mientras el panel está abierto:
   - Reloj grande con fecha, batería y **clima** (temperatura y condición, automático por IP).
   - Clic en la línea del clima para actualizarlo.
   - *Ahora suena*: portada, título, app de origen y controles (anterior, play/pausa, siguiente).
-  - *Rendimiento*: CPU y RAM en vivo con mini-gráficas.
+  - *Rendimiento*: CPU y RAM en vivo con mini-gráficas, más el uso de GPU (%) si el equipo tiene una.
   - *Enfoque*: anillo con la cuenta atrás, iniciar/pausar, reiniciar y sesiones completadas hoy.
   - *Volumen*: barra arrastrable; clic en el altavoz para silenciar/activar.
 - **Música**

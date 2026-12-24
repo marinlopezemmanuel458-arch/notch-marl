@@ -46,6 +46,8 @@ use windows::Networking::NetworkOperators::{NetworkOperatorTetheringManager, Tet
 use windows::Storage::Streams::DataReader;
 use windows::Win32::Graphics::Gdi::MONITOR_DEFAULTTOPRIMARY;
 
+use crate::gpu::GpuMonitor;
+
 pub const WM_APP_UPDATE: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 1;
 
 // ---------------------------------------------------------------------------
@@ -183,6 +185,7 @@ pub struct Snapshot {
     pub brightness: Option<u32>,
     pub toast_allowed: bool,
     pub audio_peak: f32,
+    pub gpu_util: Option<f32>,
 }
 
 impl Default for Snapshot {
@@ -208,6 +211,7 @@ impl Default for Snapshot {
             brightness: None,
             toast_allowed: false,
             audio_peak: 0.0,
+            gpu_util: None,
         }
     }
 }
@@ -260,6 +264,7 @@ pub fn spawn(
 struct Audio {
     endpoint: Option<IAudioEndpointVolume>,
     meter: Option<IAudioMeterInformation>,
+    next_refresh: Instant,
     next_retry: Instant,
 }
 
@@ -268,22 +273,27 @@ impl Audio {
         Self {
             endpoint: None,
             meter: None,
+            next_refresh: Instant::now() + Duration::from_secs(1),
             next_retry: Instant::now(),
         }
     }
 
     fn ensure(&mut self) {
-        if self.endpoint.is_some() || Instant::now() < self.next_retry {
+        let now = Instant::now();
+        if self.endpoint.is_some() && now < self.next_refresh {
+            return;
+        }
+        if now < self.next_retry {
             return;
         }
         unsafe {
             let enumerator = match CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL) {
                 Ok(e) => e,
-                Err(_) => { self.next_retry = Instant::now() + Duration::from_secs(3); return; }
+                Err(_) => { self.next_retry = now + Duration::from_secs(3); return; }
             };
             let device = match enumerator.GetDefaultAudioEndpoint(eRender, eConsole) {
                 Ok(d) => d,
-                Err(_) => { self.next_retry = Instant::now() + Duration::from_secs(3); return; }
+                Err(_) => { self.next_retry = now + Duration::from_secs(3); return; }
             };
             if let Ok(ep) = device.Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None) {
                 self.endpoint = Some(ep);
@@ -291,6 +301,9 @@ impl Audio {
             if let Ok(m) = device.Activate::<IAudioMeterInformation>(CLSCTX_ALL, None) {
                 self.meter = Some(m);
             }
+            // Reintentar en 1s para seguir detectando cambios de dispositivo
+            // (ej. conectar audífonos y que se conviertan en el dispositivo predeterminado).
+            self.next_refresh = now + Duration::from_secs(1);
         }
     }
 
@@ -1644,6 +1657,7 @@ fn differs(a: &Snapshot, b: &Snapshot) -> bool {
         || a.brightness != b.brightness
         || a.toast_allowed != b.toast_allowed
         || (a.audio_peak - b.audio_peak).abs() > 0.01
+        || a.gpu_util != b.gpu_util
         || ma.has_session != mb.has_session
         || ma.title != mb.title
         || ma.artist != mb.artist
@@ -1699,6 +1713,10 @@ fn worker_loop(hwnd_raw: isize, cmd_rx: Receiver<WorkerCmd>, snap_tx: Sender<Sna
     let mut perf_prev: Option<(u64, Instant)> = None;
     let mut next_perf = Instant::now();
     let perf_cpu_count = cpu_count();
+
+    // GPU: uso máximo de las GPUs (contadores de Windows).
+    let mut gpu_monitor = GpuMonitor::new();
+    let mut next_gpu = Instant::now();
 
     let mut events: Vec<SystemEvent> = Vec::new();
     let mut force_send = false;
@@ -2011,6 +2029,19 @@ fn worker_loop(hwnd_raw: isize, cmd_rx: Receiver<WorkerCmd>, snap_tx: Sender<Sna
             let (used, total) = sample_memory();
             snap.mem_used_gb = used;
             snap.mem_total_gb = total;
+        }
+
+        // 6b) GPU (uso máximo de las GPUs, si el equipo tiene una)
+        if now >= next_gpu {
+            next_gpu = now + Duration::from_secs(1);
+            if let Some(g) = gpu_monitor.as_mut() {
+                if let Some(u) = g.sample() {
+                    if snap.gpu_util != Some(u) {
+                        dbg_w(&format!("gpu_util={u}"));
+                    }
+                    snap.gpu_util = Some(u);
+                }
+            }
         }
 
         // 7) Pantalla completa
