@@ -10,6 +10,12 @@ vectoriales dibujadas a mano; no depende de fuentes de iconos.
 
 ![Notch Marl](docs/captura-home.png)
 
+## Píldora minimizada
+
+![Píldora minimizada](docs/pildora-minimizada.png)
+
+**Animación con música:** [ver video](docs/animacion-musica.mp4)
+
 ## Capturas
 
 | Inicio | Música | Portapapeles |
