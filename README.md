@@ -201,6 +201,11 @@ y los muestra en la notch.
 - Variable de entorno `NOTCH_PILL_DEBUG=1`: escribe un registro en
   `%TEMP%\notch-pill-debug.log` con los eventos de ratón y los tiempos de render.
 
+## Notas
+
+- **Consumo de RAM**: en uso normal la app consume alrededor de **10–13 MB** de RAM.
+- **Windows Defender**: al ser un ejecutable nuevo/sin firma, Windows Defender puede mostrar un falso positivo. Si pasa, puedes agregar una exclusión para la carpeta/exe o enviar el archivo a Microsoft para su análisis.
+
 ## Datos y configuración
 
 Todo se guarda en `%APPDATA%\NotchPill`:
