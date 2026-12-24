@@ -1,16 +1,28 @@
 # Notch Marl (Rust)
 
-Recreación nativa para Windows de **Notch Marl**, una *notch* / *Dynamic Island* que vive
-pegada al borde superior de la pantalla, escrita íntegramente en Rust y con algunas ideas
-prestadas de [NotchX](https://github.com/Navneet035/NotchX) (historial de portapapeles,
-bandeja de archivos, modo enfoque, notificaciones…).
+**Notch Marl** es una app nativa para Windows: una *notch* / *Dynamic Island* que vive
+pegada al borde superior de la pantalla, escrita íntegramente en Rust.
 
 No usa Electron, WebView ni frameworks de UI: es una única ventana Win32 *layered* con
 transparencia por píxel (`UpdateLayeredWindow`), dibujada con [`tiny-skia`](https://crates.io/crates/tiny-skia)
 y texto con [`ab_glyph`](https://crates.io/crates/ab_glyph). Todos los iconos son formas
 vectoriales dibujadas a mano; no depende de fuentes de iconos.
 
-![Modo Notch](docs/captura-home.png)
+![Notch Marl](docs/captura-home.png)
+
+## Capturas
+
+| Inicio | Música | Portapapeles |
+| --- | --- | --- |
+| ![Inicio](docs/tab-home.png) | ![Música](docs/tab-music.png) | ![Portapapeles](docs/tab-clipboard.png) |
+
+| Accesos rápidos | Apps | Rendimiento |
+| --- | --- | --- |
+| ![Accesos rápidos](docs/tab-quick-actions.png) | ![Apps](docs/tab-apps.png) | ![Rendimiento](docs/tab-performance.png) |
+
+| Enfoque | Notificaciones | Ajustes |
+| --- | --- | --- |
+| ![Enfoque](docs/tab-focus.png) | ![Notificaciones](docs/tab-notifications.png) | ![Ajustes](docs/tab-settings.png) |
 
 ## Características
 
@@ -18,16 +30,17 @@ vectoriales dibujadas a mano; no depende de fuentes de iconos.
 
 - **Notch**: pegada al borde superior, con las esquinas superiores rectas.
 - **Isla flotante**: separada 10 px del borde, con las cuatro esquinas redondeadas.
-- **7 temas**: Obsidiana, Grafito, Medianoche, Aurora, Brasa, Rosa y OLED.
+- **8 temas**: Obsidiana, Grafito, Medianoche, Aurora, Brasa, Rosa, OLED y Glass (estilo *liquid glass*).
 - Animaciones de apertura/cierre (desactivables), sombra suave en modo isla y
   auto-ocultado en pantalla completa (se muestra una fina línea que se despliega al
   pasar el ratón por encima).
+- Se oculta automáticamente cuando un navegador está en primer plano y reaparece al pasar
+  el ratón por la zona de la notch.
 
 ### Píldora colapsada
 
-- Reloj (12/24 h, segundos opcionales) y batería con color según el nivel (verde si está
-  cargando, ámbar ≤ 40 %, rojo ≤ 20 %).
-- Si hay música sonando: ecualizador animado y título en curso.
+- Reloj (12/24 h, segundos opcionales), batería (color según nivel/carga) y clima.
+- Si hay música sonando: muestra la portada, el ecualizador animado y el título en curso.
 - Si hay un enfoque activo: cuenta atrás del Pomodoro.
 - **Rueda del ratón**: sube/baja el volumen (con isla de volumen).
 - **Clic**: abre el panel (fijado). Con *Abrir al pasar el ratón* activado, basta con
@@ -44,13 +57,14 @@ encolan mientras el panel está abierto:
 | Isla | Cuándo aparece |
 | --- | --- |
 | Volumen | Al cambiar el volumen con la rueda, la barra o el botón de silencio |
+| Brillo | Al subir/bajar el brillo de pantalla (laptops compatibles) |
 | Batería | Cargador conectado / desconectado, o batería baja (≤ 15 %) |
 | Bloq Mayús | Al activar o desactivar Bloq Mayús |
 | Portapapeles | Al copiar texto nuevo |
 | Enfoque | Al terminar una sesión de enfoque o un descanso |
 | Nota guardada | Al guardar una nota rápida |
 | Bandeja | Al soltar archivos sobre la píldora |
-| Notificación | Mediante `notch-marl notify "Título" "Mensaje"` |
+| Notificación | Mediante `notch-marl notify "Título" "Mensaje"` o al llegar un aviso |
 
 ### Panel expandido (9 pestañas)
 
@@ -60,8 +74,7 @@ encolan mientras el panel está abierto:
   - *Ahora suena*: portada, título, app de origen y controles (anterior, play/pausa, siguiente).
   - *Rendimiento*: CPU y RAM en vivo con mini-gráficas.
   - *Enfoque*: anillo con la cuenta atrás, iniciar/pausar, reiniciar y sesiones completadas hoy.
-  - *Volumen*: barra arrastrable;
-    clic en el altavoz para silenciar/activar.
+  - *Volumen*: barra arrastrable; clic en el altavoz para silenciar/activar.
 - **Música**
   - Portada del álbum (vía SMTC: Spotify, navegadores, VLC, Apple Music, Media Player…).
   - Título, artista, álbum, app de origen.
@@ -86,27 +99,28 @@ encolan mientras el panel está abierto:
     energía cambia entre los planes Economizador y Equilibrado).
   - Clic derecho → *Agregar acceso rápido* para añadir más (`Nombre | comando/URI`);
     clic derecho sobre un acceso para quitarlo. Rueda del ratón para desplazarse.
-- **Notificaciones**
-  - Historial de los avisos que muestra la notch (portapapeles, batería, enfoque,
-    notas, apps…), con hora relativa, scroll y botón *Limpiar*.
-  - Al llegar una nueva con la notch minimizada, aparece con una pequeña animación.
 - **Apps (lanzador)**
   - Accesos rápidos a apps y URLs (Explorador, Bloc de notas, Calculadora, Configuración, etc.).
   - Clic para abrir; botón × para quitar.
   - Agrega uno nuevo escribiendo en el campo: Nombre | ruta/comando (o solo la ruta/URL) y pulsa Enter.
 - **Rendimiento (juego / app)**
-  - Selecciona una app o juego en ejecución desde la lista.
-  - Muestra en vivo si está en ejecución, uso de CPU (%) y RAM (MB) del proceso seleccionado.
-  - FPS: se muestra como N/D (la medición real de FPS de otra app requiere hooking/ETW; no se inyecta en otros procesos).
+  - Selecciona una app o juego en ejecución desde la lista (o busca/escribe un `.exe`).
+  - Muestra en vivo si está en ejecución y su uso de CPU (%) y RAM (MB).
 - **Enfoque**
   - Pomodoro con duración de 15, 25 o 50 minutos.
   - Iniciar/pausar, reiniciar y saltar de fase.
   - Al terminar el enfoque empieza automáticamente un descanso de 5 minutos.
   - Contador de sesiones completadas en el día (se reinicia a medianoche).
+- **Notificaciones**
+  - Historial de los avisos que muestra la notch (portapapeles, batería, enfoque,
+    notas, apps…), con hora relativa, scroll y botón *Limpiar*.
+  - Al llegar una nueva con la notch minimizada, aparece con una pequeña animación.
 - **Ajustes**
-  - Forma (Notch / Isla), tema (7 muestras de color).
+  - Forma (Notch / Isla), tema (8 muestras de color).
   - Interruptores: abrir al pasar el ratón, animaciones, oculto en capturas de pantalla
-    (`WDA_EXCLUDEFROMCAPTURE`), auto-ocultar en pantalla completa, reloj 24 h y segundos.
+    (`WDA_EXCLUDEFROMCAPTURE`), auto-ocultar en pantalla completa, reloj 24 h, segundos e
+    **iniciar con Windows**.
+  - Tamaño de letra y tamaño de la notch (minimizada/expandida).
 
 ### Atajos y gestos
 
@@ -201,8 +215,4 @@ enfoque en marcha, la cuenta atrás se reanuda donde estaba al volver a abrirla.
 | `src/model.rs` | Temas, ajustes, datos de la app y utilidades de formato |
 | `src/dump.rs` | Volcado de fotogramas de ejemplo (solo `debug`) |
 
-## Funciones de NotchX que no se han incluido
 
-Para mantener el proyecto enfocado y sin dependencias pesadas, se han dejado fuera:
-icono en la bandeja del sistema, inicio automático con Windows, recordatorios,
-letras de canciones, herramientas de PDF, OCR y FPS por inyección/ETW.
