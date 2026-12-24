@@ -14,7 +14,9 @@ vectoriales dibujadas a mano; no depende de fuentes de iconos.
 
 ![Píldora minimizada](docs/pildora-minimizada.png)
 
-**Animación con música:** [ver video](docs/animacion-musica.mp4)
+**Animación con música:**
+
+![Animación con música](docs/animacion-musica.gif)
 
 ## Capturas
 
