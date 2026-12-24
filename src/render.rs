@@ -2305,15 +2305,15 @@ fn draw_tab_perf(p: &mut Painter, app: &App, x: f32, y: f32, theme: &Theme, hot:
     let m1x = card.x + 280.0;
     p.text("CPU", m1x, card.y + 18.0, 9.0, muted, FontKind::Semibold);
     p.text(&cpu, m1x, card.y + 36.0, 15.0, text, FontKind::Bold);
-    p.text("RAM", m1x + 60.0, card.y + 18.0, 9.0, muted, FontKind::Semibold);
-    p.text(&mem, m1x + 60.0, card.y + 36.0, 15.0, text, FontKind::Bold);
     // GPU (uso máximo de las GPUs, si el equipo tiene una)
     if let Some(g) = app.snap.gpu_util {
         // El contador `\\GPU Engine(*)\Utilization Percentage` ya devuelve el
         // porcentaje (0-100), así que solo se muestra el %.
-        p.text("GPU", m1x + 110.0, card.y + 18.0, 9.0, muted, FontKind::Semibold);
-        p.text(&format!("{}%", g.round() as i32), m1x + 110.0, card.y + 36.0, 15.0, text, FontKind::Bold);
+        p.text("GPU", m1x + 60.0, card.y + 18.0, 9.0, muted, FontKind::Semibold);
+        p.text(&format!("{}%", g.round() as i32), m1x + 60.0, card.y + 36.0, 15.0, text, FontKind::Bold);
     }
+    p.text("RAM", m1x + 110.0, card.y + 18.0, 9.0, muted, FontKind::Semibold);
+    p.text(&mem, m1x + 110.0, card.y + 36.0, 15.0, text, FontKind::Bold);
 
     // Búsqueda + botones
     let search = Rect { x: x + 8.0, y: y + 100.0, w: 220.0, h: 28.0 };
